@@ -23,3 +23,6 @@ updates:
       # Each pytest-homeassistant-custom-component release pins an exact
       # homeassistant version, so it has to be bumped together with it.
       - dependency-name: "pytest-homeassistant-custom-component"
+      # Pinned to the version in Home Assistant's package_constraints.txt, so
+      # it has to be bumped together with homeassistant as well.
+      - dependency-name: "habluetooth"
