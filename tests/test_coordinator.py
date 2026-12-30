@@ -64,8 +64,9 @@ PENDING_OPTIONS = {
 
 
 def _device(hass: HomeAssistant) -> dr.DeviceEntry:
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, UNIQUE_ID)})
-    assert device is not None
+    [entry] = hass.config_entries.async_entries(DOMAIN)
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.identifiers == {(DOMAIN, UNIQUE_ID)}
     return device
 
 

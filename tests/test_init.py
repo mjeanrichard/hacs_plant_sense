@@ -54,8 +54,8 @@ async def test_setup_entry(
     )
     assert hass.data[DOMAIN][DOMAIN_MQTT_MANAGER].is_connected()
 
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, UNIQUE_ID)})
-    assert device is not None
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.identifiers == {(DOMAIN, UNIQUE_ID)}
     assert device.serial_number == SERIAL
     assert device.manufacturer == "Jean-Richard"
     assert device.model == "PlantSense"
