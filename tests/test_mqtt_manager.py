@@ -142,6 +142,16 @@ async def test_unknown_device_without_name(
     assert flows[0]["context"]["title_placeholders"]["devicename"] == "-"
 
 
+async def test_unknown_device_name_is_sanitized(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    await async_send(hass, data_message(id=UNKNOWN_SERIAL, name="<b>Fern"))
+
+    flows = _discovery_flows(hass)
+    assert len(flows) == 1
+    assert flows[0]["context"]["title_placeholders"]["devicename"] == "bFern"
+
+
 async def test_message_for_unloaded_entry_is_ignored(
     hass: HomeAssistant, mqtt_mock: MagicMock, setup_integration: MockConfigEntry
 ) -> None:

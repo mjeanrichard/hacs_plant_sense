@@ -3,6 +3,16 @@ def build_unique_id(serial: str) -> str:
     return f"PlantSense-{serial}"
 
 
+def sanitize_name(name: str) -> str:
+    """
+    Remove angle brackets from a name received over the (unauthenticated) radio.
+
+    Entity names are derived from it and Home Assistant frontends before 2026.7
+    render those as raw HTML in some places (CVE-2026-91130).
+    """
+    return name.replace("<", "").replace(">", "")
+
+
 def parse_firmware_version(version: str) -> tuple[int, ...] | None:
     """
     Parse a firmware version like ``1.2`` or ``v1.2-dev`` into a tuple of ints.

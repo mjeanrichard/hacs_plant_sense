@@ -39,7 +39,7 @@ from .const import (
     OPTIONS_UPDATE_TEST_MODE,
     OPTIONS_WIFI_PWD,
 )
-from .helpers import is_newer_firmware
+from .helpers import is_newer_firmware, sanitize_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -135,7 +135,7 @@ class PlantSenseCoordinator:
         if old_config_version == new_config_version:
             return
 
-        new_name = str(json_message.get("name", "unknown"))
+        new_name = sanitize_name(str(json_message.get("name", "unknown")))
 
         test_mode = json_message.get("test", False)
         if not isinstance(test_mode, bool):

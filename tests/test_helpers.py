@@ -8,11 +8,25 @@ from custom_components.plant_sense.helpers import (
     build_unique_id,
     is_newer_firmware,
     parse_firmware_version,
+    sanitize_name,
 )
 
 
 def test_build_unique_id() -> None:
     assert build_unique_id("aabbccddeeff") == "PlantSense-aabbccddeeff"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Basil", "Basil"),
+        ("Müller's Basil & Co. 🌱", "Müller's Basil & Co. 🌱"),
+        ("<img src=x onerror=alert(1)>", "img src=x onerror=alert(1)"),
+        ("<<b>>", "b"),
+    ],
+)
+def test_sanitize_name(name: str, expected: str) -> None:
+    assert sanitize_name(name) == expected
 
 
 @pytest.mark.parametrize(

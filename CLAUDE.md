@@ -101,7 +101,7 @@ RUFF_CACHE_DIR=/tmp/ruff_cache python3 -m ruff format . --check
 ## Dev environment notes
 
 - **Devcontainer Python version:** 3.14 (`mcr.microsoft.com/devcontainers/python:3.14`)
-- **HA dev dependency:** `requirements.txt` pins `homeassistant==2026.6.0` (the version used for local development and testing).
+- **HA dev dependency:** `requirements.txt` pins `homeassistant==2026.10.4` (the version used for local development and testing).
 - **HA minimum version (HACS):** `hacs.json` sets `"homeassistant": "2026.3.0"` — the oldest HA release the integration supports.
 - **Integration has no external Python requirements** — `manifest.json` `"requirements": []` is empty; the integration only uses HA built-ins and the `mqtt` component.
 - **Dependabot** watches GitHub Actions, pip, and devcontainer features weekly (it ignores `homeassistant`, `pytest-homeassistant-custom-component` and `habluetooth`, which must be bumped together by hand; `habluetooth` must match HA's `package_constraints.txt`). Dependabot PRs are auto-merged (merge commit) by `.github/workflows/dependabot-auto-merge.yml` once the checks required by the repo ruleset "main: require green build" (Ruff, Tests, Hassfest Validation, HACS Validation) pass. Renaming one of those CI jobs requires updating the ruleset, otherwise PRs wait forever for the old check name. Repo admins bypass the ruleset, so direct pushes to `main` still work.

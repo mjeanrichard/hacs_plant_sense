@@ -17,7 +17,7 @@ from custom_components.plant_sense.const import (
     MQTT_SUBSCRIBE_TOPIC,
 )
 from custom_components.plant_sense.data import PlantSenseData
-from custom_components.plant_sense.helpers import build_unique_id
+from custom_components.plant_sense.helpers import build_unique_id, sanitize_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -106,6 +106,7 @@ class MqttManager:
 
         if not isinstance(name, str):
             name = "-"
+        name = sanitize_name(name)
 
         device_registry = dr.async_get(self._hass)
         device = device_registry.async_get_device(

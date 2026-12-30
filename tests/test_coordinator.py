@@ -64,8 +64,9 @@ PENDING_OPTIONS = {
 
 
 def _device(hass: HomeAssistant) -> dr.DeviceEntry:
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, UNIQUE_ID)})
-    assert device is not None
+    [entry] = hass.config_entries.async_entries(DOMAIN)
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.identifiers == {(DOMAIN, UNIQUE_ID)}
     return device
 
 
@@ -305,6 +306,29 @@ async def test_config_with_invalid_types(
     assert entry.options[OPTIONS_MOI_DRY] == 2700
     assert entry.options[OPTIONS_MOI_WET] == 700
     assert entry.runtime_data.coordinator.wifi_configured is None
+
+
+@pytest.mark.parametrize("name", ["<img src=x>", {"a": "<img src=x>"}])
+async def test_config_name_is_sanitized(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, name: Any
+) -> None:
+    """HTML in a device name never reaches the entry, device or entity names."""
+    entry = setup_integration
+    await async_send(hass, config_message(v=CONFIG_VERSION + 1, name=name))
+    await async_send(hass, data_message(v=CONFIG_VERSION + 1))
+
+    state = hass.states.get(BATTERY)
+    assert state is not None
+    for value in (
+        entry.title,
+        entry.data[DATA_CONFIRMED_NAME],
+        entry.options[OPTIONS_UPDATE_NAME],
+        _device(hass).name,
+        state.name,
+    ):
+        assert "img src=x" in value
+        assert "<" not in value
+        assert ">" not in value
 
 
 async def test_wifi_state_is_tracked_and_persisted(
