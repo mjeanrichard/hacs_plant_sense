@@ -2,3 +2,7 @@
 # Must match the homeassistant version pinned in requirements.txt
 # (0.13.336 pins homeassistant==2026.6.0).
 pytest-homeassistant-custom-component==0.13.336
+# Only a loose transitive dependency of homeassistant, but the plugin above
+# patches its internals (10.0 breaks every test). Must match the version in
+# homeassistant/package_constraints.txt for the pinned homeassistant version.
+habluetooth==6.8.1
