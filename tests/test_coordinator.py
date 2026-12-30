@@ -307,6 +307,29 @@ async def test_config_with_invalid_types(
     assert entry.runtime_data.coordinator.wifi_configured is None
 
 
+@pytest.mark.parametrize("name", ["<img src=x>", {"a": "<img src=x>"}])
+async def test_config_name_is_sanitized(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, name: Any
+) -> None:
+    """HTML in a device name never reaches the entry, device or entity names."""
+    entry = setup_integration
+    await async_send(hass, config_message(v=CONFIG_VERSION + 1, name=name))
+    await async_send(hass, data_message(v=CONFIG_VERSION + 1))
+
+    state = hass.states.get(BATTERY)
+    assert state is not None
+    for value in (
+        entry.title,
+        entry.data[DATA_CONFIRMED_NAME],
+        entry.options[OPTIONS_UPDATE_NAME],
+        _device(hass).name,
+        state.name,
+    ):
+        assert "img src=x" in value
+        assert "<" not in value
+        assert ">" not in value
+
+
 async def test_wifi_state_is_tracked_and_persisted(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
